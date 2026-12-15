@@ -100,14 +100,3 @@ Because `solver_tables/` is excluded from Git (it is large and machine-generated
 
 ---
 
-## Screenshots
-
-> Replace these placeholders with your own screenshots from `http://127.0.0.1:5000`.
-
-| Landing Screen | Guided 6-Face Camera Scan |
-| --- | --- |
-| ![Landing screen](docs/screenshots/landing.png) | ![Scan screen](docs/screenshots/scan.png) |
-
-| Unfolded Cube Review | 3D Animated Solution Player |
-| --- | --- |
-| ![Review screen](docs/screenshots/review.png) | ![Solve screen](docs/screenshots/solve.png) |
