@@ -1,4 +1,6 @@
 Flask>=3.0,<4.0
+gunicorn>=22.0
 numpy>=2.0
-opencv-python>=4.10
-RubikTwoPhase>=1.1.1
+opencv-python-headless>=4.10
+kociemba>=1.2.1; sys_platform != 'win32'
+RubikTwoPhase>=1.1.1; sys_platform == 'win32'

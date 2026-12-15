@@ -257,15 +257,22 @@ def solve_cube(cube_string: str, max_length: int = 21, timeout: float = 3.0) -> 
                 "steps": steps,
             }
 
-    sv = _get_solver()
-    raw_solution = sv.solve(cleaned, max_length, timeout)
+    # Use fast C-compiled `kociemba` on Linux/Render when available; fall back to RubikTwoPhase on Windows
+    try:
+        import kociemba
 
-    if raw_solution.startswith("Error"):
-        raise ValueError(raw_solution)
+        alg_str = kociemba.solve(cleaned)
+        moves = alg_str.split()
+    except ImportError:
+        sv = _get_solver()
+        raw_solution = sv.solve(cleaned, max_length, timeout)
 
-    # raw_solution looks like: "U1 R2 F3 B1 (4f)" -> drop trailing "(4f)"
-    tokens = [tok for tok in raw_solution.split() if not tok.startswith("(")]
-    moves = [_format_twophase_move(tok) for tok in tokens]
+        if raw_solution.startswith("Error"):
+            raise ValueError(raw_solution)
+
+        # raw_solution looks like: "U1 R2 F3 B1 (4f)" -> drop trailing "(4f)"
+        tokens = [tok for tok in raw_solution.split() if not tok.startswith("(")]
+        moves = [_format_twophase_move(tok) for tok in tokens]
     steps = [
         {"index": i + 1, "move": move, "description": describe_move(move)}
         for i, move in enumerate(moves)
