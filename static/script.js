@@ -351,7 +351,7 @@ puzzleBtns.forEach((btn) => {
   });
 });
 
-/* ---------- Shared Face 1..N Progress Row with Saved Mini-Preview ---------- */
+/* ---------- Shared Face 1..N Progress Row ---------- */
 function renderFaceProgressRow(container, activeIdx, onSelect, sourceMap, isHex) {
   const cfg = PUZZLES[state.puzzle];
   container.innerHTML = "";
@@ -374,42 +374,6 @@ function renderFaceProgressRow(container, activeIdx, onSelect, sourceMap, isHex)
 
     tab.appendChild(bar);
     tab.appendChild(label);
-
-    // Render saved mini-cube preview right under Face 1..N
-    if (saved && saved.length) {
-      const mini = document.createElement("div");
-      mini.className = "face-tab-mini";
-      const appendMiniSticker = (val, parent) => {
-        const cell = document.createElement("span");
-        if (isHex) {
-          cell.style.backgroundColor = val;
-        } else {
-          const faceObj = cfg.faces.find((x) => x.code === val);
-          cell.style.backgroundColor = faceObj ? faceObj.colour : "#EDE7D4";
-        }
-        parent.appendChild(cell);
-      };
-
-      if (state.puzzle === "pyraminx") {
-        mini.classList.add("face-tab-mini--pyraminx");
-        PYRAMINX_FACE_ROWS.forEach((indices) => {
-          const row = document.createElement("div");
-          row.className = `pyraminx-row pyraminx-row--${indices.length}`;
-          indices.forEach((idx, column) => {
-            appendMiniSticker(saved[idx], row);
-            row.lastElementChild.classList.add(
-              "pyraminx-sticker",
-              column % 2 === 0 ? "is-triangle-up" : "is-triangle-down"
-            );
-          });
-          mini.appendChild(row);
-        });
-      } else {
-        mini.style.gridTemplateColumns = `repeat(${cfg.gridSize}, 11px)`;
-        saved.forEach((val) => appendMiniSticker(val, mini));
-      }
-      tab.appendChild(mini);
-    }
 
     tab.addEventListener("click", () => onSelect(i));
     container.appendChild(tab);
@@ -538,8 +502,8 @@ function createScanStickerGrid(face) {
   grid.className = "scan-face-review-grid";
   grid.setAttribute("role", "img");
   grid.setAttribute("aria-label", `${face.name} face color preview`);
-  grid.style.setProperty("--scan-sticker-size", "28px");
-  grid.style.setProperty("--scan-pyramid-width", "144px");
+  grid.style.setProperty("--scan-sticker-size", "44px");
+  grid.style.setProperty("--scan-pyramid-width", "210px");
   if (state.puzzle === "pyraminx") grid.classList.add("is-pyraminx");
 
   const correctedHex = state.previewHex[face.code] || [];
@@ -571,6 +535,7 @@ function createScanStickerGrid(face) {
       indices.forEach((index, column) => addSticker(index, row, column));
       grid.appendChild(row);
     });
+    grid.appendChild(createPyraminxFaceLines("scan-pyraminx-lines"));
   } else {
     grid.style.gridTemplateColumns = `repeat(${cfg.gridSize}, var(--scan-sticker-size))`;
     grid.style.gridTemplateRows = `repeat(${cfg.gridSize}, var(--scan-sticker-size))`;

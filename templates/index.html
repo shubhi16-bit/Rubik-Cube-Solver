@@ -13,7 +13,7 @@
     rel="stylesheet"
   />
 
-  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}" />
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}?v=2" />
 
   <!-- cubing.js for the interactive 3D cube -->
   <script src="https://cdn.cubing.net/v0/js/cubing/twisty" type="module"></script>
@@ -126,7 +126,7 @@
           <span>Back</span>
         </button>
 
-        <!-- Face 1 ... Face N with saved mini-cube preview underneath each slot -->
+        <!-- Face 1 ... Face N selection -->
         <nav id="scan-face-progress" class="face-progress" aria-label="Cube faces to scan"></nav>
 
         <div id="scan-counter" class="scan-counter-tile" aria-live="polite">Face 1 of 6</div>
@@ -192,7 +192,7 @@
           <span>Back</span>
         </button>
 
-        <!-- Face 1 ... Face N with saved mini-cube preview underneath each slot -->
+        <!-- Face 1 ... Face N selection -->
         <nav id="manual-face-progress" class="face-progress" aria-label="Select face to colour"></nav>
 
         <div id="manual-counter" class="scan-counter-tile" aria-live="polite">Face 1 of 6</div>
