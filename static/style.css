@@ -1052,38 +1052,6 @@ button {
   gap: 8px;
 }
 
-/* Saved mini-preview grid rendered right under each Face 1..N tab */
-.face-tab-mini {
-  display: grid;
-  gap: 2px;
-  padding: 4px;
-  background-color: var(--night-ink);
-  border: 1px solid var(--stroke-cobalt);
-  border-radius: 5px;
-  margin-top: 4px;
-}
-
-.face-tab-mini span {
-  width: 11px;
-  height: 11px;
-  border-radius: 2px;
-  display: block;
-}
-
-.face-tab-mini--pyraminx {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  width: 42px;
-  height: 36px;
-  min-height: 0;
-  aspect-ratio: auto;
-  gap: 0;
-  padding: 0;
-  background: transparent;
-  border: 0;
-}
-
 .pyraminx-row {
   display: flex;
   justify-content: center;
@@ -1132,12 +1100,6 @@ button {
 
 .pyraminx-sticker.is-triangle-down {
   clip-path: polygon(0 0, 100% 0, 50% 100%);
-}
-
-.face-tab-mini--pyraminx span {
-  height: 100%;
-  min-height: 0;
-  border-radius: 0;
 }
 
 /* Single-face interactive grid on Manual screen */
@@ -1777,16 +1739,62 @@ button {
 }
 
 .scan-face-review-grid.is-pyraminx {
+  position: relative;
+  isolation: isolate;
   display: flex;
   flex-direction: column;
-  width: var(--scan-pyramid-width, 144px);
+  align-items: center;
+  justify-content: center;
+  gap: 0;
+  width: var(--scan-pyramid-width, 220px);
   aspect-ratio: 1.155 / 1;
+  margin: auto;
+}
+
+.scan-face-review-grid.is-pyraminx::before,
+.scan-face-review-grid.is-pyraminx::after {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  clip-path: polygon(50% 0, 100% 100%, 0 100%);
+  content: "";
+  pointer-events: none;
+}
+
+.scan-face-review-grid.is-pyraminx::before {
+  background: var(--stroke-cobalt);
+}
+
+.scan-face-review-grid.is-pyraminx::after {
+  inset: 3px;
+  background: var(--night-ink);
+}
+
+.scan-face-review-grid.is-pyraminx .pyraminx-row {
+  position: relative;
+  z-index: 1;
+}
+
+.scan-pyraminx-lines {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
+.scan-pyraminx-lines polygon {
+  fill: transparent;
+  stroke: var(--night-ink);
+  stroke-width: 4.5px;
+  stroke-linejoin: round;
 }
 
 .scan-review-sticker {
   display: block;
-  width: var(--scan-sticker-size, 28px);
-  height: var(--scan-sticker-size, 28px);
+  width: var(--scan-sticker-size, 32px);
+  height: var(--scan-sticker-size, 32px);
   min-width: 0;
   padding: 0;
   border: 1px solid var(--night-ink);
