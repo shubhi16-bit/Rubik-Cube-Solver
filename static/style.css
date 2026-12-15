@@ -1779,6 +1779,11 @@ button {
 .scan-face-review-grid.is-pyraminx .pyraminx-row {
   position: relative;
   z-index: 1;
+  height: calc(100% / 3);
+}
+
+.scan-face-review-grid.is-pyraminx .pyraminx-sticker {
+  height: 100%;
 }
 
 .scan-pyraminx-lines {
