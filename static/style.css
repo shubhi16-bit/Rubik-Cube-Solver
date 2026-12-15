@@ -1738,12 +1738,13 @@ button {
   display: grid;
   gap: 6px;
   align-content: center;
-  width: min(100%, 200px);
-  aspect-ratio: 1 / 1;
+  justify-content: center;
+  width: fit-content;
   margin: 0 auto;
 }
 
 .scan-face-review-grid.is-pyraminx {
+  --scan-pyramid-width: 200px;
   position: relative;
   isolation: isolate;
   display: flex;
@@ -1751,7 +1752,7 @@ button {
   align-items: center;
   justify-content: center;
   gap: 0;
-  width: 240px;
+  width: var(--scan-pyramid-width);
   aspect-ratio: 1.155 / 1;
   margin: 0 auto;
 }
