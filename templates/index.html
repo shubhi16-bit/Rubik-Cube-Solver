@@ -1,0 +1,337 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Cube Solver — 2×2, 3×3 &amp; Pyraminx</title>
+
+  <!-- Fraunces (painterly serif display) + Plus Jakarta Sans (crisp UI text) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,SOFT,WONK,wght@0,9..144,60..70,1,700..800;1,9..144,60..70,1,700..800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap"
+    rel="stylesheet"
+  />
+
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}" />
+
+  <!-- cubing.js for the interactive 3D cube -->
+  <script src="https://cdn.cubing.net/v0/js/cubing/twisty" type="module"></script>
+</head>
+<body>
+  <!-- Starry Night impasto sky backdrop -->
+  <div class="starry-backdrop" aria-hidden="true">
+    <svg viewBox="0 0 1440 900" fill="none" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMidYMid slice">
+      <g stroke-linecap="round" opacity="0.42">
+        <path d="M-80 260 C 160 80, 420 340, 740 160 C 980 20, 1210 240, 1520 110" stroke="#2D6DA3" stroke-width="14" stroke-dasharray="36 16 18 14" />
+        <path d="M-80 292 C 180 115, 435 375, 760 198 C 1000 58, 1230 278, 1520 150" stroke="#4A93B8" stroke-width="8" stroke-dasharray="28 14 14 12" />
+        <path d="M-80 322 C 200 150, 455 405, 780 232 C 1020 94, 1245 310, 1520 186" stroke="#E5B63F" stroke-width="4" stroke-dasharray="22 24 12 20" opacity="0.7" />
+        <path d="M-90 610 C 210 430, 490 740, 840 540 C 1100 390, 1290 650, 1530 490" stroke="#235A8C" stroke-width="16" stroke-dasharray="42 18 22 14" />
+        <path d="M-90 648 C 230 468, 510 778, 860 578 C 1120 428, 1310 688, 1530 528" stroke="#3F82B2" stroke-width="9" stroke-dasharray="30 14 16 14" />
+      </g>
+      <g stroke-linecap="round">
+        <circle cx="190" cy="145" r="96" stroke="#2D6DA3" stroke-width="7" stroke-dasharray="26 14" opacity="0.45" />
+        <circle cx="190" cy="145" r="70" stroke="#4A93B8" stroke-width="5" stroke-dasharray="20 12" opacity="0.55" />
+        <circle cx="190" cy="145" r="46" stroke="#E5B63F" stroke-width="5" stroke-dasharray="16 10" opacity="0.7" />
+        <circle cx="190" cy="145" r="24" fill="#E5B63F" opacity="0.72" />
+        <circle cx="1265" cy="135" r="66" stroke="#3F82B2" stroke-width="5" stroke-dasharray="18 12" opacity="0.48" />
+        <circle cx="1265" cy="135" r="40" stroke="#E5B63F" stroke-width="4" stroke-dasharray="14 10" opacity="0.68" />
+        <circle cx="1265" cy="135" r="16" fill="#E5B63F" opacity="0.7" />
+      </g>
+      <path d="M0 825 Q 240 760 480 810 T 960 795 T 1440 770 L 1440 900 L 0 900 Z" fill="#071324" opacity="0.92" />
+      <path d="M0 855 Q 320 805 640 845 T 1220 815 T 1440 835 L 1440 900 L 0 900 Z" fill="#050E1B" />
+    </svg>
+  </div>
+
+  <main class="cube-stage">
+    <!-- ==================== SCREEN 1: LANDING ==================== -->
+    <section id="screen-landing" class="screen landing-screen is-active" aria-label="Welcome">
+      <header class="landing-topbar">
+        <div class="brand-lockup">
+          <span class="paint-cube-mark" aria-hidden="true">
+            <span></span><span></span><span></span><span></span>
+          </span>
+          <span class="brand-name">Cube Solver</span>
+        </div>
+
+        <div class="palette-swatches" aria-hidden="true">
+          <span class="c-w"></span>
+          <span class="c-g"></span>
+          <span class="c-r"></span>
+          <span class="c-b"></span>
+          <span class="c-o"></span>
+          <span class="c-y"></span>
+        </div>
+      </header>
+
+      <div class="landing-hero">
+        <div class="landing-copy">
+          <div id="landing-message-slot" class="message-slot"></div>
+          <h1 class="display-title landing-headline">
+            Solve your <em>cube.</em>
+          </h1>
+
+          <p class="landing-sub">
+            Pick your puzzle (2×2, 3×3, or Pyraminx), then scan it with your camera or add its colours manually to get a step-by-step 3D solution.
+          </p>
+
+          <!-- Select your cube: 2x2, 3x3, Pyraminx -->
+          <div class="puzzle-picker-block">
+            <span class="picker-label">Select your cube:</span>
+            <div class="puzzle-row-top" role="radiogroup" aria-label="Select your cube">
+              <button type="button" class="puzzle-btn" data-puzzle="2x2" role="radio" aria-checked="false">2×2</button>
+              <button type="button" class="puzzle-btn is-active" data-puzzle="3x3" role="radio" aria-checked="true">3×3</button>
+              <button type="button" class="puzzle-btn" data-puzzle="pyraminx" role="radio" aria-checked="false">Pyraminx</button>
+            </div>
+          </div>
+
+          <!-- Two main action buttons opening separate pages -->
+          <div class="landing-actions">
+            <button id="btn-start-scan" type="button" class="paint-btn paint-btn--gold">
+              Scan your cube
+            </button>
+            <button id="btn-start-manual" type="button" class="paint-btn">
+              Manual add cube
+            </button>
+          </div>
+
+          <ol class="landing-steps" aria-label="How it works">
+            <li><span class="landing-step-number" aria-hidden="true">1</span><span>Scan or enter colours</span></li>
+            <li><span class="landing-step-number" aria-hidden="true">2</span><span>Get the solution</span></li>
+            <li><span class="landing-step-number" aria-hidden="true">3</span><span>Follow it in 3D</span></li>
+          </ol>
+        </div>
+
+        <div class="hero-video">
+          <video
+            class="hero-card-video"
+            autoplay
+            muted
+            loop
+            playsinline
+            preload="auto"
+            poster="{{ url_for('static', filename='intro-poster.jpg') }}"
+          >
+            <source src="{{ url_for('static', filename='intro-steady.mp4') }}" type="video/mp4" />
+          </video>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== SCREEN 2: SCAN YOUR CUBE ==================== -->
+    <section id="screen-scan" class="screen scan-screen" data-face="U" aria-label="Scan your cube">
+      <header class="scan-topbar">
+        <button id="btn-back-landing" type="button" class="scan-back-tile">
+          <span aria-hidden="true">&larr;</span>
+          <span>Back</span>
+        </button>
+
+        <!-- Face 1 ... Face N with saved mini-cube preview underneath each slot -->
+        <nav id="scan-face-progress" class="face-progress" aria-label="Cube faces to scan"></nav>
+
+        <div id="scan-counter" class="scan-counter-tile" aria-live="polite">Face 1 of 6</div>
+      </header>
+
+      <div id="scan-workspace" class="scan-workspace">
+        <div class="scan-camera-panel">
+          <div id="camera-frame" class="camera-frame">
+            <video id="camera-video" class="camera-video" autoplay playsinline muted></video>
+
+            <div id="camera-loading" class="camera-state-overlay" aria-hidden="true">
+              <span class="spinner" aria-hidden="true"></span>
+            </div>
+          </div>
+
+          <div class="camera-toolbar">
+            <span id="camera-mode-note" class="camera-note">Front camera (mirrored)</span>
+            <button id="btn-switch-camera" type="button" class="paint-btn paint-btn--compact">Switch camera</button>
+          </div>
+          <div id="camera-recovery-actions" class="camera-state-actions is-hidden">
+            <button id="btn-retry-camera" type="button" class="paint-btn paint-btn--compact">Try again</button>
+            <button id="btn-error-manual" type="button" class="paint-btn paint-btn--gold paint-btn--compact">Manual add cube</button>
+          </div>
+        </div>
+
+        <div class="scan-guide-panel">
+          <div class="guide-header">
+            <span class="kicker-pill">
+              <span class="kicker-dot" aria-hidden="true"></span>
+              <span id="face-kicker-text">Face 1 · White</span>
+            </span>
+
+            <h2 id="scan-headline" class="section-title scan-headline">Scan face 1.</h2>
+            <p id="scan-instruction" class="scan-instruction"></p>
+
+            <div id="scan-face-review" class="scan-face-review is-hidden" aria-live="polite"></div>
+            <div id="scan-message-slot" class="message-slot"></div>
+          </div>
+
+          <div class="scan-actions">
+            <div class="scan-actions-row">
+              <button id="btn-capture-face" type="button" class="paint-btn paint-btn--gold">Capture face</button>
+              <button id="btn-rescan-face" type="button" class="paint-btn" disabled>Rescan</button>
+            </div>
+            <div class="scan-complete-actions">
+              <button id="btn-preview-scan" type="button" class="paint-btn is-hidden">
+                Preview and Edit
+              </button>
+              <button id="btn-scan-solve" type="button" class="paint-btn paint-btn--gold is-hidden">
+                Continue to next face
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== SCREEN 3: MANUAL ADD CUBE ==================== -->
+    <section id="screen-manual" class="screen review-screen" aria-label="Manual add cube">
+      <header class="scan-topbar">
+        <button id="btn-manual-back" type="button" class="scan-back-tile">
+          <span aria-hidden="true">&larr;</span>
+          <span>Back</span>
+        </button>
+
+        <!-- Face 1 ... Face N with saved mini-cube preview underneath each slot -->
+        <nav id="manual-face-progress" class="face-progress" aria-label="Select face to colour"></nav>
+
+        <div id="manual-counter" class="scan-counter-tile" aria-live="polite">Face 1 of 6</div>
+      </header>
+
+      <div class="review-workspace">
+        <!-- Left panel: Single-face interactive grid (2x2, 3x3, 4x4, or Pyraminx) -->
+        <div class="review-net-panel">
+          <div class="net-header-row">
+            <p id="manual-face-title" class="camera-note">Face 1 · White — tap any sticker to colour it</p>
+            <div class="net-quick-actions">
+              <button id="btn-reset-solved" type="button" class="paint-btn paint-btn--compact">Reset solved</button>
+            </div>
+          </div>
+
+          <div id="manual-face-display" class="manual-face-display">
+            <div class="manual-grid-top" aria-hidden="true"><span>TOP</span><span>↑</span></div>
+            <div id="manual-grid-navigation" class="manual-grid-navigation">
+              <button id="btn-manual-previous" class="manual-face-arrow" type="button" aria-label="Previous face">&lsaquo;</button>
+              <div id="manual-face-grid" class="manual-face-grid" role="group" aria-label="Face sticker grid"></div>
+              <button id="btn-manual-next" class="manual-face-arrow" type="button" aria-label="Next face">&rsaquo;</button>
+            </div>
+            <p id="manual-face-caption" class="manual-face-caption" aria-live="polite"></p>
+          </div>
+          <div id="manual-message-slot" class="message-slot"></div>
+        </div>
+
+        <!-- Right panel: Select colour + Solve & open tutorial -->
+        <div class="review-controls-panel">
+          <div class="guide-header">
+            <span class="kicker-pill">
+              <span class="kicker-dot" style="background-color: var(--star-gold);" aria-hidden="true"></span>
+              <span>Select colour</span>
+            </span>
+
+            <h2 class="section-title review-headline">Colour each face.</h2>
+            <p class="scan-instruction">
+              Pick a colour and tap stickers. Keep white on top and green facing you; keep each face's TOP edge up.
+            </p>
+
+            <div id="colour-palette" class="colour-palette" role="radiogroup" aria-label="Sticker colour palette"></div>
+          </div>
+
+          <div class="scan-actions">
+            <button id="btn-manual-solve" type="button" class="paint-btn paint-btn--gold">
+              Solve &amp; open tutorial
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== SCREEN 4: TUTORIAL / 3D SOLUTION ==================== -->
+    <section id="screen-solve" class="screen solve-screen" aria-label="3D cube tutorial">
+      <header class="scan-topbar">
+        <button id="btn-back-edit" type="button" class="scan-back-tile">
+          <span aria-hidden="true">&larr;</span>
+          <span>Edit cube</span>
+        </button>
+
+        <div class="review-title-bar">
+          <span class="review-bar-title">Step-by-step tutorial</span>
+          <span id="solve-count-badge" class="review-mode-pill">0 moves</span>
+        </div>
+
+        <button id="btn-solve-another" type="button" class="paint-btn paint-btn--gold paint-btn--compact">
+          Solve another
+        </button>
+      </header>
+
+      <div class="solve-workspace">
+        <div class="solve-player-panel">
+          <div class="solve-cube-frame" aria-label="Animated 3D puzzle solution">
+            <twisty-player
+              id="solution-twisty"
+              class="solution-twisty"
+              puzzle="3x3x3"
+              background="none"
+              control-panel="none"
+              hint-facelets="none"
+              back-view="none"
+              camera-latitude="26"
+              camera-longitude="32"
+            ></twisty-player>
+          </div>
+
+          <div class="current-move-bar" aria-live="polite">
+            <span id="current-move-badge" class="move-notation-badge">Start</span>
+            <div class="current-move-copy">
+              <strong id="current-move-title">Ready to solve</strong>
+              <span id="current-move-desc">Press Play or Next to follow each move.</span>
+            </div>
+            <span id="current-step-counter" class="step-counter-pill">0 / 0</span>
+          </div>
+
+          <div class="playback-controls" role="group" aria-label="Solution playback controls">
+            <div class="playback-buttons">
+              <button id="btn-step-restart" type="button" class="paint-btn paint-btn--compact">Restart</button>
+              <button id="btn-step-prev" type="button" class="paint-btn paint-btn--compact">&larr; Previous</button>
+              <button id="btn-play-pause" type="button" class="paint-btn paint-btn--gold paint-btn--compact">Play</button>
+              <button id="btn-step-next" type="button" class="paint-btn paint-btn--compact">Next &rarr;</button>
+            </div>
+
+            <div class="speed-control" role="group" aria-label="Playback speed">
+              <span class="speed-label">Speed</span>
+              <div class="speed-pills">
+                <button type="button" class="speed-btn" data-speed="0.5">0.5×</button>
+                <button type="button" class="speed-btn is-active" data-speed="1">1×</button>
+                <button type="button" class="speed-btn" data-speed="1.5">1.5×</button>
+                <button type="button" class="speed-btn" data-speed="2">2×</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="solve-steps-panel">
+          <div class="steps-panel-header">
+            <span class="kicker-pill">
+              <span class="kicker-dot" style="background-color: var(--star-gold);" aria-hidden="true"></span>
+              <span>Written tutorial</span>
+            </span>
+            <h2 class="section-title steps-headline">How to solve it</h2>
+            <p class="steps-sub">Click any step below to jump straight to that move on the 3D puzzle.</p>
+          </div>
+          <div id="solve-message-slot" class="message-slot"></div>
+
+          <ol id="steps-list" class="steps-list" aria-label="Solution steps"></ol>
+
+          <div class="steps-footer">
+            <button id="btn-solve-another-footer" type="button" class="paint-btn">
+              Solve another cube
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script src="{{ url_for('static', filename='messages.js') }}"></script>
+  <script src="{{ url_for('static', filename='script.js') }}"></script>
+</body>
+</html>
