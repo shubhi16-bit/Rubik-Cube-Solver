@@ -107,10 +107,11 @@ def sample_face_hsv(image_bytes: bytes, puzzle: str = "3x3") -> dict:
         cell_w = width / float(grid_n)
         for row in range(grid_n):
             for col in range(grid_n):
-                y1 = int((row + 0.30) * cell_h)
-                y2 = max(y1 + 1, int((row + 0.70) * cell_h))
-                x1 = int((col + 0.30) * cell_w)
-                x2 = max(x1 + 1, int((col + 0.70) * cell_w))
+                # Sample only the middle 25% of each square so black gaps are never read
+                y1 = int((row + 0.375) * cell_h)
+                y2 = max(y1 + 1, int((row + 0.625) * cell_h))
+                x1 = int((col + 0.375) * cell_w)
+                x2 = max(x1 + 1, int((col + 0.625) * cell_w))
                 hsv, hx = _sample_patch(hsv_image, blurred_bgr, y1, y2, x1, x2)
                 hsv_samples.append(hsv)
                 preview_hex.append(hx)
