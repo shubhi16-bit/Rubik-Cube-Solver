@@ -454,7 +454,25 @@ function updateScanUI() {
   scanHeadline.textContent = `Scan ${face.label.toLowerCase()} (${face.name}).`;
   scanInstruction.textContent = faceScanned
     ? "Face preview captured. Continue scanning or review all faces when complete."
-    : `Fill the camera view with the ${face.name} face while keeping all stickers visible.`;
+    : "Line up each sticker with a square.";
+
+  const debugBox = document.getElementById("hsv-debug-box");
+  const debugList = document.getElementById("hsv-debug-list");
+  if (debugBox && debugList) {
+    const hsvArr = state.scannedHsv[face.code];
+    const hexArr = state.previewHex[face.code];
+    if (hsvArr && hexArr) {
+      debugBox.classList.remove("is-hidden");
+      debugList.innerHTML = hsvArr
+        .map(
+          (hsv, i) =>
+            `<div class="hsv-debug-item"><strong>#${i + 1}</strong> H:${Math.round(hsv[0])} S:${Math.round(hsv[1])} V:${Math.round(hsv[2])} <span style="color:${hexArr[i]}">■</span></div>`
+        )
+        .join("");
+    } else {
+      debugBox.classList.add("is-hidden");
+    }
+  }
 
   renderFaceProgressRow(
     scanFaceProgress,
