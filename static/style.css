@@ -2036,3 +2036,52 @@ button {
     transition: none;
   }
 }
+
+/* ---------- 3x3 Camera Sticker Grid Overlay & HSV Debug ---------- */
+.scan-grid {
+  position: relative;
+  z-index: 3;
+  width: 70%;
+  height: 70%;
+  display: grid;
+  gap: 10px;
+  pointer-events: none;
+}
+
+.scan-cell {
+  border: 3px solid rgba(255, 255, 255, 0.92);
+  border-radius: 6px;
+  background-color: transparent;
+  box-shadow: 0 0 0 1px rgba(6, 16, 30, 0.7);
+}
+
+.hsv-debug-box {
+  width: 100%;
+  padding: 10px 12px;
+  background-color: rgba(8, 21, 38, 0.78);
+  border: 1.5px solid var(--stroke-cobalt);
+  border-radius: var(--radius-tile);
+  font-size: 0.82rem;
+  color: var(--ink-mist);
+}
+
+.hsv-debug-box summary {
+  cursor: pointer;
+  font-weight: 700;
+  color: var(--star-gold-bright);
+}
+
+.hsv-debug-list {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 6px;
+  margin-top: 8px;
+}
+
+.hsv-debug-item {
+  padding: 5px 6px;
+  background-color: var(--night-deep);
+  border: 1px solid var(--stroke-cobalt);
+  border-radius: 5px;
+  font-size: 0.75rem;
+}
