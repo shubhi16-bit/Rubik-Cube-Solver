@@ -77,6 +77,11 @@ def sample_face_hsv(image_bytes: bytes, puzzle: str = "3x3") -> dict:
     if height < 30 or width < 30:
         raise ValueError("Captured image is too small to read stickers.")
 
+    # Brighten dark room photos before reading HSV so colours stay distinct
+    hsv_check = cv2.cvtColor(bgr_image, cv2.COLOR_BGR2HSV)
+    if float(np.median(hsv_check[:, :, 2])) < 110.0:
+        bgr_image = cv2.convertScaleAbs(bgr_image, alpha=1.35, beta=22)
+
     blurred_bgr = cv2.GaussianBlur(bgr_image, (5, 5), 0)
     hsv_image = cv2.cvtColor(blurred_bgr, cv2.COLOR_BGR2HSV)
 
