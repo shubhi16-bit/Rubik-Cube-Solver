@@ -133,6 +133,7 @@ const scanFaceReview = document.getElementById("scan-face-review");
 const landingMessageSlot = document.getElementById("landing-message-slot");
 const scanMessageSlot = document.getElementById("scan-message-slot");
 const captureBtn = document.getElementById("btn-capture-face");
+const autoCaptureBtn = document.getElementById("btn-auto-capture");
 const rescanBtn = document.getElementById("btn-rescan-face");
 const switchCameraBtn = document.getElementById("btn-switch-camera");
 const retryCameraBtn = document.getElementById("btn-retry-camera");
@@ -454,7 +455,7 @@ function updateScanUI() {
   scanHeadline.textContent = `Scan ${face.label.toLowerCase()} (${face.name}).`;
   scanInstruction.textContent = faceScanned
     ? "Face preview captured. Continue scanning or review all faces when complete."
-    : "Line up each sticker with a square.";
+    : `Hold the side with the ${face.name.toUpperCase()} middle sticker facing the camera, line up the 9 squares, and press Space or Auto-capture.`;
 
   const debugBox = document.getElementById("hsv-debug-box");
   const debugList = document.getElementById("hsv-debug-list");
@@ -1032,6 +1033,38 @@ solveAnotherBtn.addEventListener("click", resetAndGoHome);
 solveAnotherFooterBtn.addEventListener("click", resetAndGoHome);
 
 captureBtn.addEventListener("click", captureCurrentFace);
+
+let autoTimer = null;
+autoCaptureBtn.addEventListener("click", () => {
+  if (!state.cameraReady || state.isBusy) return;
+  if (autoTimer) {
+    clearInterval(autoTimer);
+    autoTimer = null;
+    autoCaptureBtn.textContent = "Auto-capture (3s)";
+    return;
+  }
+  let secs = 3;
+  autoCaptureBtn.textContent = `Hold steady... ${secs}`;
+  autoTimer = setInterval(() => {
+    secs -= 1;
+    if (secs > 0) {
+      autoCaptureBtn.textContent = `Hold steady... ${secs}`;
+    } else {
+      clearInterval(autoTimer);
+      autoTimer = null;
+      autoCaptureBtn.textContent = "Auto-capture (3s)";
+      captureCurrentFace();
+    }
+  }, 1000);
+});
+
+// Press Spacebar to capture hands-free on Scan screen
+window.addEventListener("keydown", (e) => {
+  if (e.code === "Space" && scanScreen.classList.contains("is-active") && state.cameraReady && !state.isBusy) {
+    e.preventDefault();
+    captureCurrentFace();
+  }
+});
 rescanBtn.addEventListener("click", () => {
   const code = PUZZLES[state.puzzle].faces[state.scanFaceIndex].code;
   delete state.scannedHsv[code];
