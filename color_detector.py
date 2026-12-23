@@ -139,8 +139,12 @@ def _hsv_distance(sample: list[float], reference: list[float], ref_is_white: boo
     dv = abs(v1 - v2) / 255.0
 
     if ref_is_white:
-        return math.sqrt((ds * 3.0) ** 2 + (dv * 1.4) ** 2 + (dh * 0.25) ** 2)
-    return math.sqrt((dh * 3.4) ** 2 + (ds * 1.5) ** 2 + (dv * 0.9) ** 2)
+        # White has low saturation; ignore hue and down-weight shadow brightness
+        return math.sqrt((ds * 3.5) ** 2 + (dv * 0.8) ** 2 + (dh * 0.15) ** 2)
+
+    # Coloured stickers: hue dominates strongly (separates Red/Orange/Yellow),
+    # saturation separates white vs colour, and value is down-weighted so shadows don't confuse colours
+    return math.sqrt((dh * 5.0) ** 2 + (ds * 1.4) ** 2 + (dv * 0.25) ** 2)
 
 
 def classify_cube_hsv(faces_hsv: dict[str, list[list[float]]], puzzle: str = "3x3") -> dict:
