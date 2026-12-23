@@ -129,22 +129,35 @@ def sample_face_hsv(image_bytes: bytes, puzzle: str = "3x3") -> dict:
     }
 
 
-def _hsv_distance(sample: list[float], reference: list[float], ref_is_white: bool) -> float:
-    h1, s1, v1 = sample
-    h2, s2, v2 = reference
+def _hsv_to_lab(hsv: list[float]) -> tuple[float, float, float]:
+    """Converts a single OpenCV [H, S, V] sample to perceptual CIE Lab (L, a, b)."""
+    pixel = np.uint8([[[int(round(hsv[0])) % 180, int(round(hsv[1])), int(round(hsv[2]))]]])
+    bgr = cv2.cvtColor(pixel, cv2.COLOR_HSV2BGR)
+    lab = cv2.cvtColor(bgr, cv2.COLOR_BGR2LAB)[0, 0]
+    return float(lab[0]), float(lab[1]), float(lab[2])
 
-    dh = abs(h1 - h2)
-    dh = min(dh, 180.0 - dh) / 90.0
-    ds = abs(s1 - s2) / 255.0
-    dv = abs(v1 - v2) / 255.0
+
+def _hsv_distance(sample: list[float], reference: list[float], ref_is_white: bool) -> float:
+    """
+    Perceptual CIE Lab distance between a sticker and a centre reference.
+    - `a` (Green-Red) and `b` (Blue-Yellow) separate all 6 cube colours cleanly,
+      including Red vs Orange vs Yellow, without Hue wrap-around.
+    - `L` (lightness) is down-weighted so shadows don't confuse colours.
+    - For White, low Saturation (`S`) + high `L` dominates.
+    """
+    l1, a1, b1 = _hsv_to_lab(sample)
+    l2, a2, b2 = _hsv_to_lab(reference)
+
+    da = a1 - a2
+    db = b1 - b2
+    dl = l1 - l2
 
     if ref_is_white:
-        # White has low saturation; ignore hue and down-weight shadow brightness
-        return math.sqrt((ds * 3.5) ** 2 + (dv * 0.8) ** 2 + (dh * 0.15) ** 2)
+        ds = (sample[1] - reference[1]) * 0.6
+        return math.sqrt(ds * ds + (da * 0.8) ** 2 + (db * 0.8) ** 2 + (dl * 0.35) ** 2)
 
-    # Coloured stickers: hue dominates strongly (separates Red/Orange/Yellow),
-    # saturation separates white vs colour, and value is down-weighted so shadows don't confuse colours
-    return math.sqrt((dh * 5.0) ** 2 + (ds * 1.4) ** 2 + (dv * 0.25) ** 2)
+    # Coloured stickers: a & b chromaticity dominate; lightness L is down-weighted
+    return math.sqrt((da * 1.4) ** 2 + (db * 1.4) ** 2 + (dl * 0.22) ** 2)
 
 
 def classify_cube_hsv(faces_hsv: dict[str, list[list[float]]], puzzle: str = "3x3") -> dict:
